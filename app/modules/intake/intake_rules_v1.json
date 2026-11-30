@@ -1,0 +1,746 @@
+{
+ "rules_version": "intake-v1",
+ "status": "DRAFT_REQUIRES_CLINICIAN_REVIEW",
+ "status_note": "Adaptive history-taking. It decides which question to ask next and records the answers into the same clinical record the risk rules read. It never computes risk and never changes a risk tier. Question wording, the urgent screen and every image-linked trigger are heuristic or conventional and must be reviewed by a clinician before any real use.",
+ "eyes": {
+  "right": "od",
+  "left": "os"
+ },
+ "page_size": 1,
+ "stages": [
+  "urgent",
+  "core",
+  "measurement",
+  "contextual"
+ ],
+ "core_reason": "Needed for the risk assessment.",
+ "default_reason": "Additional history for your doctor.",
+ "urgent": {
+  "advice": "Some of your answers can be signs of an eye problem that needs to be checked today. Please contact an eye emergency service or your doctor now. Do not wait for your screening result.",
+  "evidence": "conventional_reference"
+ },
+ "derived_facts": {
+  "any_symptom": {
+   "any_true": [
+    "blurred_vision",
+    "floaters",
+    "visual_field_loss",
+    "visual_distortion",
+    "eye_pain"
+   ]
+  }
+ },
+ "evidence_legend": {
+  "conventional_reference": "Widely used clinical convention. Not validated as part of this system.",
+  "heuristic": "Design choice of this prototype. Not fitted to any data and not validated."
+ },
+ "questions": [
+  {
+   "id": "u_sudden_vision_loss",
+   "text": "In the last few days, has the vision in one or both eyes suddenly become much worse or gone dark?",
+   "stage": "urgent",
+   "store": "extra",
+   "type": "bool",
+   "answerable_by": "patient",
+   "priority": 1,
+   "always": true,
+   "unknown_allowed": false,
+   "evidence": "conventional_reference"
+  },
+  {
+   "id": "u_flashes_curtain",
+   "text": "Have you recently noticed new flashes of light, a sudden shower of new floaters, or a dark curtain or shadow across part of your vision?",
+   "stage": "urgent",
+   "store": "extra",
+   "type": "bool",
+   "answerable_by": "patient",
+   "priority": 2,
+   "always": true,
+   "unknown_allowed": false,
+   "evidence": "conventional_reference"
+  },
+  {
+   "id": "u_painful_red_eye",
+   "text": "Do you have a painful red eye together with a headache, feeling sick, or seeing halos around lights?",
+   "stage": "urgent",
+   "store": "extra",
+   "type": "bool",
+   "answerable_by": "patient",
+   "priority": 3,
+   "always": true,
+   "unknown_allowed": false,
+   "evidence": "conventional_reference"
+  },
+  {
+   "id": "u_recent_injury",
+   "text": "Have you had a recent injury to the eye, or a chemical splash in the eye?",
+   "stage": "urgent",
+   "store": "extra",
+   "type": "bool",
+   "answerable_by": "patient",
+   "priority": 4,
+   "always": true,
+   "unknown_allowed": false,
+   "evidence": "conventional_reference"
+  },
+  {
+   "id": "diabetes",
+   "text": "Do you have diabetes?",
+   "stage": "core",
+   "store": "clinical",
+   "field": "diabetes",
+   "type": "bool",
+   "answerable_by": "patient",
+   "priority": 10,
+   "always": true,
+   "unknown_allowed": true,
+   "evidence": "heuristic",
+   "boost_when": [
+    {
+     "when": {
+      "image": "any_eye",
+      "flagged_any": [
+       "DR",
+       "BRVO",
+       "CRVO",
+       "EDN"
+      ]
+     },
+     "boost": 50,
+     "evidence": "heuristic"
+    }
+   ]
+  },
+  {
+   "id": "diabetes_duration_years",
+   "text": "For how many years have you had diabetes?",
+   "stage": "core",
+   "store": "clinical",
+   "field": "diabetes_duration_years",
+   "type": "int",
+   "answerable_by": "patient",
+   "priority": 11,
+   "always": false,
+   "unknown_allowed": true,
+   "evidence": "heuristic",
+   "boost_when": [
+    {
+     "when": {
+      "image": "any_eye",
+      "flagged_any": [
+       "DR",
+       "BRVO",
+       "CRVO",
+       "EDN"
+      ]
+     },
+     "boost": 50,
+     "evidence": "heuristic"
+    }
+   ],
+   "min": 0,
+   "max": 80,
+   "unit": "years",
+   "ask_when": {
+    "fact": "diabetes",
+    "op": "true"
+   },
+   "because": "Asked because you said you have diabetes."
+  },
+  {
+   "id": "hypertension",
+   "text": "Do you have high blood pressure (hypertension)?",
+   "stage": "core",
+   "store": "clinical",
+   "field": "hypertension",
+   "type": "bool",
+   "answerable_by": "patient",
+   "priority": 12,
+   "always": true,
+   "unknown_allowed": true,
+   "evidence": "heuristic",
+   "boost_when": [
+    {
+     "when": {
+      "image": "any_eye",
+      "flagged_any": [
+       "DR",
+       "BRVO",
+       "CRVO",
+       "EDN"
+      ]
+     },
+     "boost": 50,
+     "evidence": "heuristic"
+    }
+   ]
+  },
+  {
+   "id": "blurred_vision",
+   "text": "Is your vision blurred?",
+   "stage": "core",
+   "store": "clinical",
+   "field": "blurred_vision",
+   "type": "bool",
+   "answerable_by": "patient",
+   "priority": 20,
+   "always": true,
+   "unknown_allowed": true,
+   "evidence": "heuristic",
+   "boost_when": [
+    {
+     "when": {
+      "image": "any_eye",
+      "flagged_any": [
+       "ARMD",
+       "DN",
+       "CSR",
+       "ERM",
+       "MS"
+      ]
+     },
+     "boost": 50,
+     "evidence": "heuristic"
+    },
+    {
+     "when": {
+      "image": "any_eye",
+      "band_in": [
+       "I1",
+       "I2"
+      ]
+     },
+     "boost": 25,
+     "evidence": "heuristic"
+    }
+   ]
+  },
+  {
+   "id": "floaters",
+   "text": "Do you see floaters?",
+   "stage": "core",
+   "store": "clinical",
+   "field": "floaters",
+   "type": "bool",
+   "answerable_by": "patient",
+   "priority": 21,
+   "always": true,
+   "unknown_allowed": true,
+   "evidence": "heuristic",
+   "help": "Floaters are small spots or threads that drift across your vision.",
+   "boost_when": [
+    {
+     "when": {
+      "image": "any_eye",
+      "band_in": [
+       "I1",
+       "I2"
+      ]
+     },
+     "boost": 25,
+     "evidence": "heuristic"
+    }
+   ]
+  },
+  {
+   "id": "visual_field_loss",
+   "text": "Have you lost part of your side (peripheral) vision?",
+   "stage": "core",
+   "store": "clinical",
+   "field": "visual_field_loss",
+   "type": "bool",
+   "answerable_by": "patient",
+   "priority": 22,
+   "always": true,
+   "unknown_allowed": true,
+   "evidence": "heuristic",
+   "boost_when": [
+    {
+     "when": {
+      "image": "any_eye",
+      "flagged_any": [
+       "ODC",
+       "ODP",
+       "ODE",
+       "AION"
+      ]
+     },
+     "boost": 50,
+     "evidence": "heuristic"
+    },
+    {
+     "when": {
+      "image": "any_eye",
+      "band_in": [
+       "I1",
+       "I2"
+      ]
+     },
+     "boost": 25,
+     "evidence": "heuristic"
+    }
+   ]
+  },
+  {
+   "id": "visual_distortion",
+   "text": "Do straight lines look wavy or distorted?",
+   "stage": "core",
+   "store": "clinical",
+   "field": "visual_distortion",
+   "type": "bool",
+   "answerable_by": "patient",
+   "priority": 23,
+   "always": true,
+   "unknown_allowed": true,
+   "evidence": "heuristic",
+   "boost_when": [
+    {
+     "when": {
+      "image": "any_eye",
+      "flagged_any": [
+       "ARMD",
+       "DN",
+       "CSR",
+       "ERM",
+       "MS"
+      ]
+     },
+     "boost": 50,
+     "evidence": "heuristic"
+    },
+    {
+     "when": {
+      "image": "any_eye",
+      "band_in": [
+       "I1",
+       "I2"
+      ]
+     },
+     "boost": 25,
+     "evidence": "heuristic"
+    }
+   ]
+  },
+  {
+   "id": "eye_pain",
+   "text": "Do you have eye pain?",
+   "stage": "core",
+   "store": "clinical",
+   "field": "eye_pain",
+   "type": "bool",
+   "answerable_by": "patient",
+   "priority": 24,
+   "always": true,
+   "unknown_allowed": true,
+   "evidence": "heuristic",
+   "boost_when": [
+    {
+     "when": {
+      "image": "any_eye",
+      "flagged_any": [
+       "ODC",
+       "ODP",
+       "ODE",
+       "AION"
+      ]
+     },
+     "boost": 50,
+     "evidence": "heuristic"
+    },
+    {
+     "when": {
+      "image": "any_eye",
+      "band_in": [
+       "I1",
+       "I2"
+      ]
+     },
+     "boost": 25,
+     "evidence": "heuristic"
+    }
+   ]
+  },
+  {
+   "id": "family_history_glaucoma",
+   "text": "Has a close relative had glaucoma?",
+   "stage": "core",
+   "store": "clinical",
+   "field": "family_history_glaucoma",
+   "type": "bool",
+   "answerable_by": "patient",
+   "priority": 30,
+   "always": true,
+   "unknown_allowed": true,
+   "evidence": "heuristic",
+   "boost_when": [
+    {
+     "when": {
+      "image": "any_eye",
+      "flagged_any": [
+       "ODC",
+       "ODP",
+       "ODE",
+       "AION"
+      ]
+     },
+     "boost": 50,
+     "evidence": "heuristic"
+    }
+   ]
+  },
+  {
+   "id": "family_history_diabetic_retinopathy",
+   "text": "Has a close relative had diabetic eye disease?",
+   "stage": "core",
+   "store": "clinical",
+   "field": "family_history_diabetic_retinopathy",
+   "type": "bool",
+   "answerable_by": "patient",
+   "priority": 31,
+   "always": true,
+   "unknown_allowed": true,
+   "evidence": "heuristic",
+   "boost_when": [
+    {
+     "when": {
+      "image": "any_eye",
+      "flagged_any": [
+       "DR",
+       "BRVO",
+       "CRVO",
+       "EDN"
+      ]
+     },
+     "boost": 50,
+     "evidence": "heuristic"
+    }
+   ]
+  },
+  {
+   "id": "family_history_amd",
+   "text": "Has a close relative had age-related macular degeneration (AMD)?",
+   "stage": "core",
+   "store": "clinical",
+   "field": "family_history_amd",
+   "type": "bool",
+   "answerable_by": "patient",
+   "priority": 32,
+   "always": true,
+   "unknown_allowed": true,
+   "evidence": "heuristic",
+   "boost_when": [
+    {
+     "when": {
+      "image": "any_eye",
+      "flagged_any": [
+       "ARMD",
+       "DN",
+       "CSR",
+       "ERM",
+       "MS"
+      ]
+     },
+     "boost": 50,
+     "evidence": "heuristic"
+    }
+   ]
+  },
+  {
+   "id": "previous_eye_condition",
+   "text": "Have you ever been told you have one of these eye conditions?",
+   "stage": "core",
+   "store": "clinical",
+   "field": "previous_eye_condition",
+   "type": "choice",
+   "answerable_by": "patient",
+   "priority": 40,
+   "always": true,
+   "unknown_allowed": true,
+   "evidence": "heuristic",
+   "options": [
+    {
+     "value": "none",
+     "label": "None of these"
+    },
+    {
+     "value": "cataract",
+     "label": "Cataract"
+    },
+    {
+     "value": "glaucoma",
+     "label": "Glaucoma"
+    },
+    {
+     "value": "amd",
+     "label": "Age-related macular degeneration"
+    },
+    {
+     "value": "diabetic_retinopathy",
+     "label": "Diabetic retinopathy"
+    },
+    {
+     "value": "other",
+     "label": "Another eye condition"
+    }
+   ]
+  },
+  {
+   "id": "previous_eye_surgery",
+   "text": "Have you ever had eye surgery?",
+   "stage": "core",
+   "store": "clinical",
+   "field": "previous_eye_surgery",
+   "type": "bool",
+   "answerable_by": "patient",
+   "priority": 41,
+   "always": true,
+   "unknown_allowed": true,
+   "evidence": "heuristic"
+  },
+  {
+   "id": "va",
+   "text": "Visual acuity (decimal, e.g. 1.0 = 20/20)",
+   "stage": "measurement",
+   "store": "clinical",
+   "field": "va_{sfx}",
+   "per_eye": true,
+   "type": "float",
+   "min": 0,
+   "max": 2.0,
+   "unit": "decimal",
+   "answerable_by": "doctor",
+   "priority": 10,
+   "always": true,
+   "unknown_allowed": true,
+   "evidence": "conventional_reference"
+  },
+  {
+   "id": "iop",
+   "text": "Intra-ocular pressure",
+   "stage": "measurement",
+   "store": "clinical",
+   "field": "iop_{sfx}",
+   "per_eye": true,
+   "type": "float",
+   "min": 1,
+   "max": 80,
+   "unit": "mmHg",
+   "answerable_by": "doctor",
+   "priority": 20,
+   "always": true,
+   "unknown_allowed": true,
+   "evidence": "conventional_reference",
+   "boost_when": [
+    {
+     "when": {
+      "image": "this_eye",
+      "flagged_any": [
+       "ODC",
+       "ODP",
+       "ODE",
+       "AION"
+      ]
+     },
+     "boost": 50,
+     "evidence": "heuristic"
+    }
+   ]
+  },
+  {
+   "id": "cdr",
+   "text": "Cup-to-disc ratio",
+   "stage": "measurement",
+   "store": "clinical",
+   "field": "cdr_{sfx}",
+   "per_eye": true,
+   "type": "float",
+   "min": 0,
+   "max": 1.0,
+   "unit": "ratio",
+   "answerable_by": "doctor",
+   "priority": 30,
+   "always": true,
+   "unknown_allowed": true,
+   "evidence": "conventional_reference",
+   "boost_when": [
+    {
+     "when": {
+      "image": "this_eye",
+      "flagged_any": [
+       "ODC",
+       "ODP",
+       "ODE",
+       "AION"
+      ]
+     },
+     "boost": 50,
+     "evidence": "heuristic"
+    }
+   ]
+  },
+  {
+   "id": "symptom_onset",
+   "text": "How long ago did your symptoms start?",
+   "stage": "contextual",
+   "store": "extra",
+   "answerable_by": "patient",
+   "priority": 10,
+   "ask_when": {
+    "fact": "any_symptom",
+    "op": "true"
+   },
+   "unknown_allowed": true,
+   "evidence": "heuristic",
+   "because": "Asked because you reported a symptom.",
+   "type": "choice",
+   "options": [
+    {
+     "value": "days",
+     "label": "Days"
+    },
+    {
+     "value": "weeks",
+     "label": "Weeks"
+    },
+    {
+     "value": "months",
+     "label": "Months"
+    },
+    {
+     "value": "years",
+     "label": "Years"
+    }
+   ]
+  },
+  {
+   "id": "symptom_eye",
+   "text": "Which eye is affected?",
+   "stage": "contextual",
+   "store": "extra",
+   "answerable_by": "patient",
+   "priority": 11,
+   "ask_when": {
+    "fact": "any_symptom",
+    "op": "true"
+   },
+   "unknown_allowed": true,
+   "evidence": "heuristic",
+   "because": "Asked because you reported a symptom.",
+   "type": "choice",
+   "options": [
+    {
+     "value": "right",
+     "label": "Right eye"
+    },
+    {
+     "value": "left",
+     "label": "Left eye"
+    },
+    {
+     "value": "both",
+     "label": "Both eyes"
+    }
+   ]
+  },
+  {
+   "id": "glaucoma_drops",
+   "text": "Do you use eye drops for raised eye pressure or glaucoma?",
+   "stage": "contextual",
+   "store": "extra",
+   "answerable_by": "patient",
+   "priority": 20,
+   "ask_when": {
+    "any": [
+     {
+      "fact": "previous_eye_condition",
+      "op": "==",
+      "value": "glaucoma"
+     },
+     {
+      "fact": "iop_od",
+      "op": ">",
+      "value": 21
+     },
+     {
+      "fact": "iop_os",
+      "op": ">",
+      "value": 21
+     },
+     {
+      "image": "any_eye",
+      "flagged_any": [
+       "ODC"
+      ]
+     }
+    ]
+   },
+   "unknown_allowed": true,
+   "evidence": "heuristic",
+   "because": "Asked because of a previous glaucoma diagnosis or a raised pressure reading.",
+   "type": "bool"
+  },
+  {
+   "id": "last_diabetic_eye_check",
+   "text": "When was your last eye check for diabetes?",
+   "stage": "contextual",
+   "store": "extra",
+   "answerable_by": "patient",
+   "priority": 21,
+   "ask_when": {
+    "any": [
+     {
+      "fact": "diabetes",
+      "op": "true"
+     },
+     {
+      "image": "any_eye",
+      "flagged_any": [
+       "DR"
+      ]
+     }
+    ]
+   },
+   "unknown_allowed": true,
+   "evidence": "heuristic",
+   "because": "Asked because you said you have diabetes.",
+   "type": "choice",
+   "options": [
+    {
+     "value": "within_12_months",
+     "label": "Within the last 12 months"
+    },
+    {
+     "value": "over_12_months",
+     "label": "More than 12 months ago"
+    },
+    {
+     "value": "never",
+     "label": "Never"
+    }
+   ]
+  },
+  {
+   "id": "prior_laser_or_injection",
+   "text": "Have you ever had eye laser treatment or injections in the eye?",
+   "stage": "contextual",
+   "store": "extra",
+   "answerable_by": "patient",
+   "priority": 22,
+   "ask_when": {
+    "image": "any_eye",
+    "flagged_any": [
+     "LS",
+     "DR",
+     "ARMD",
+     "BRVO",
+     "CRVO",
+     "CSR"
+    ]
+   },
+   "unknown_allowed": true,
+   "evidence": "heuristic",
+   "type": "bool"
+  }
+ ],
+ "disclaimer": "These questions collect history for clinician review. They are not a diagnosis, and the answers do not by themselves change a risk tier: only the risk rules do, from the facts recorded here."
+}

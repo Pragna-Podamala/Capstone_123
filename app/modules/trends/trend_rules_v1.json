@@ -1,0 +1,58 @@
+{
+  "rules_version": "trends-v1",
+  "status": "research_prototype",
+  "status_note": "Direction describes how the recorded eye measurements (IOP, cup-to-disc ratio, visual acuity) changed between visits relative to measurement noise. It is NOT a diagnosis of disease progression or regression. Fundus images are deliberately NOT used: the image model separates normal from abnormal at one point in time and was not trained to track change. Thresholds marked 'placeholder' or 'reference_value' must be calibrated or cited before any claim is made from them.",
+  "eyes": {"right": "od", "left": "os"},
+
+  "decision": {
+    "min_span_days": 1,
+    "same_visit_window_days": 1.0,
+    "min_points_trend_test": 5,
+    "mk_alpha": 0.10,
+    "min_pair_agreement": 0.75,
+    "erratic_min_points": 3,
+    "erratic_factor": 2.5,
+    "mdc_z": 1.96
+  },
+
+  "signals": {
+    "iop": {
+      "label": "Intra-ocular pressure",
+      "unit": "mmHg",
+      "decimals": 1,
+      "higher_is": "worse",
+      "mdc": 3.0,
+      "mdc_status": "reference_value",
+      "evidence": "E_REFERENCE",
+      "note": "Test-retest variability of tonometry is commonly reported at a few mmHg. Verify against a source you cite in your report."
+    },
+    "cdr": {
+      "label": "Cup-to-disc ratio",
+      "unit": "ratio",
+      "decimals": 2,
+      "higher_is": "worse",
+      "mdc": 0.2,
+      "mdc_status": "reference_value",
+      "evidence": "E_REFERENCE",
+      "note": "Clinical estimates of CDR vary by roughly 0.1 to 0.2 between examiners. Verify against a source you cite."
+    },
+    "va_logmar": {
+      "label": "Visual acuity (logMAR)",
+      "unit": "logMAR",
+      "decimals": 2,
+      "higher_is": "worse",
+      "mdc": 0.2,
+      "mdc_status": "reference_value",
+      "evidence": "E_REFERENCE",
+      "note": "Decimal acuity is converted to logMAR = -log10(VA). A change of 0.2 logMAR (two chart lines) is a commonly used threshold for a real change. Verify against a source you cite."
+    }
+  },
+
+  "evidence_legend": {
+    "E_PLACEHOLDER": "Placeholder value chosen by the developer. Not calibrated. Do not cite.",
+    "E_REFERENCE": "Commonly cited convention. Confirm against a published source before citing it as evidence.",
+    "E_EMPIRICAL": "Estimated from this project's own repeat-measurement data."
+  },
+
+  "disclaimer": "Direction is computed from recorded eye measurements (IOP, cup-to-disc ratio, visual acuity) and is decision support only. Fundus images are not used. A change smaller than the measurement-noise threshold is reported as stable; a stable or improving direction does not lower the current risk tier."
+}

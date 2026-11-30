@@ -1,0 +1,14 @@
+{
+  "model_tag": "glaucoma_unet_v1",
+  "weights_sha256": {
+    "localiser.pt": "fc736fee8ac90b493294529dcfde118b8737cc14bb400d20c3539db5db2d9748",
+    "segmenter.pt": "bed91a20a859001980ee1dafc6a8fb140aa8ddb3b6d2d9aca064dfe4c2332f70"
+  },
+  "provenance": "SHA-256 of the two weight files exactly as received from the teammate. The training run and its metrics.json were NOT provided, so training and accuracy claims cannot be verified from this repository.",
+  "not_verified": [
+    "training data/split",
+    "segmentation accuracy",
+    "VCDR error",
+    "any glaucoma-related performance"
+  ]
+}

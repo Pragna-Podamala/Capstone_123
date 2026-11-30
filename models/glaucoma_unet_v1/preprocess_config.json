@@ -1,0 +1,51 @@
+{
+  "model_tag": "glaucoma_unet_v1",
+  "normalization": {
+    "mean": [
+      0.485,
+      0.456,
+      0.406
+    ],
+    "std": [
+      0.229,
+      0.224,
+      0.225
+    ]
+  },
+  "localiser": {
+    "backbone": "resnet18",
+    "size": 192,
+    "threshold": 0.5,
+    "min_pixels": 30
+  },
+  "segmenter": {
+    "backbone": "resnet18",
+    "size": 256,
+    "crop_factor": 2.2,
+    "threshold": 0.5
+  },
+  "tta_hflip": true,
+  "quality_rules": {
+    "fail_disc_diameter_frac": [
+      0.03,
+      0.45
+    ],
+    "review_loc_conf": 0.92,
+    "review_disc_conf": 0.965,
+    "review_cup_conf": 0.95,
+    "review_cup_uncertain_frac": 0.15,
+    "review_cup_outside_disc_frac": 0.1,
+    "review_vcdr_range": [
+      0.15,
+      0.95
+    ],
+    "review_disc_diameter_frac_min": 0.07,
+    "calibration_note": "Thresholds set from validation predictions (152 images) and sanity-checked on test (336); flags ~8% of cases and catches about half of the clearly wrong ones. Provisional; not clinically validated."
+  },
+  "vcdr_error_summary": {
+    "test_median_abs_error": 0.025,
+    "test_95pct_abs_error": 0.088,
+    "test_mae": 0.033,
+    "note": "VCDR is an estimate; typical error about 0.03, rarely above 0.1."
+  }
+}

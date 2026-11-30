@@ -1,0 +1,30 @@
+# secrets and local config
+.env
+*.pem
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# data (patient data and images never go in git)
+data/*
+!data/.gitkeep
+
+# model weights and bundles (large; install with scripts/install_model.py)
+models/*/model_weights.pt
+bundle_*.zip
+*.zip
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# glaucoma measurement weights (copy localiser.pt + segmenter.pt into models/glaucoma_unet_v1/)
+models/glaucoma_unet_v1/*.pt
